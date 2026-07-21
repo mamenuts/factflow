@@ -1,0 +1,270 @@
+import type { Board, User, Label, CardTemplate } from '../types';
+
+export const MOCK_USERS: User[] = [
+  { id: 'u1', name: '田中 K.', initials: 'TK', color: '#FFD600' },
+  { id: 'u2', name: '鈴木 M.', initials: 'SM', color: '#1A3A8A' },
+  { id: 'u3', name: '佐藤 R.', initials: 'SR', color: '#1A7A4A' },
+  { id: 'u4', name: '山本 T.', initials: 'YT', color: '#E63329' },
+  { id: 'u5', name: '伊藤 S.', initials: 'IS', color: '#7B1FA2' },
+  { id: 'u6', name: '中村 A.', initials: 'NA', color: '#0277BD' },
+  { id: 'u7', name: '高橋 Y.', initials: 'TY', color: '#558B2F' },
+];
+
+export const MOCK_LABELS: Label[] = [
+  { id: 'lbl-1', name: '保全',   color: '#E63329' },
+  { id: 'lbl-2', name: '設備',   color: '#1A3A8A' },
+  { id: 'lbl-3', name: '品質',   color: '#1A7A4A' },
+  { id: 'lbl-4', name: '安全',   color: '#FF6F00' },
+  { id: 'lbl-5', name: '自動化', color: '#7B1FA2' },
+  { id: 'lbl-6', name: '教育',   color: '#0277BD' },
+  { id: 'lbl-7', name: '管理',   color: '#558B2F' },
+];
+
+export const MOCK_TEMPLATES: CardTemplate[] = [
+  {
+    id: 'tpl-1',
+    name: '定期メンテナンス',
+    icon: '🔧',
+    defaults: {
+      title: '【定期】設備名 メンテナンス',
+      priority: 'normal',
+      tags: ['設備'],
+      labelIds: ['lbl-2'],
+      checklist: [
+        { id: 'tpl-1-cl-1', label: '前回記録確認',   done: false },
+        { id: 'tpl-1-cl-2', label: '点検実施',       done: false },
+        { id: 'tpl-1-cl-3', label: '記録・報告書作成', done: false },
+      ],
+    },
+  },
+  {
+    id: 'tpl-2',
+    name: '安全点検',
+    icon: '⚠️',
+    defaults: {
+      title: '【安全】点検項目名',
+      priority: 'urgent',
+      tags: ['安全'],
+      labelIds: ['lbl-4'],
+      checklist: [
+        { id: 'tpl-2-cl-1', label: '点検実施',       done: false },
+        { id: 'tpl-2-cl-2', label: '是正処置確認',   done: false },
+        { id: 'tpl-2-cl-3', label: '安全管理部承認', done: false },
+      ],
+    },
+  },
+  {
+    id: 'tpl-3',
+    name: '品質検査',
+    icon: '🔍',
+    defaults: {
+      title: '【品質】検査項目名',
+      priority: 'normal',
+      tags: ['品質'],
+      labelIds: ['lbl-3'],
+      checklist: [
+        { id: 'tpl-3-cl-1', label: 'サンプリング',   done: false },
+        { id: 'tpl-3-cl-2', label: '検査実施',       done: false },
+        { id: 'tpl-3-cl-3', label: '品質管理部承認', done: false },
+      ],
+    },
+  },
+];
+
+export const MOCK_BOARD: Board = {
+  id: 'board-1',
+  name: 'Q3 生産ラインKanban',
+  lineName: '第3工場 / 組立ライン',
+  sprint: 'SPRINT 24',
+  sprintStartDate: '2026-07-07',
+  sprintEndDate: '2026-07-21',
+  accentColor: '#FFD600',
+  labels: MOCK_LABELS,
+  templates: MOCK_TEMPLATES,
+  columns: [
+    { id: 'col-todo',       status: 'todo',       title: '未着手',        subtitle: 'BACKLOG',     order: 0 },
+    { id: 'col-inprogress', status: 'inprogress',  title: '作業中',        subtitle: 'IN PROGRESS', order: 1 },
+    { id: 'col-review',     status: 'review',      title: '検査・レビュー', subtitle: 'REVIEW',      order: 2 },
+    { id: 'col-done',       status: 'done',        title: '完了',          subtitle: 'DONE',        order: 3 },
+  ],
+  cards: [
+    {
+      id: 'card-041', taskId: '#MFG-041',
+      title: 'ボルト締め付けトルク検査ジグ更新',
+      description: '現行ジグの摩耗が進行しており、トルク精度が±5%を超えているため更新が必要。新規ジグは ISO 5393 準拠とすること。',
+      priority: 'urgent', tags: ['保全'], labelIds: ['lbl-1'],
+      coverColor: '#E63329',
+      assigneeId: 'u1', dueDate: '2026-07-20',
+      progress: 0,
+      checklist: [
+        { id: 'cl-041-1', label: '現状ジグの問題点洗い出し', done: false },
+        { id: 'cl-041-2', label: '新規ジグ仕様書作成',       done: false },
+        { id: 'cl-041-3', label: '発注・納期確認',           done: false },
+      ],
+      comments: [
+        { id: 'cm-041-1', authorId: 'u2', authorName: '鈴木 M.', authorInitials: 'SM', authorColor: '#1A3A8A',
+          body: '前回の更新から18ヶ月経過しています。早急に対応をお願いします。', createdAt: '2026-07-10T09:00:00Z' },
+      ],
+      activity: [
+        { id: 'act-041-1', type: 'created', cardId: 'card-041', authorId: 'u1', authorName: '田中 K.', authorInitials: 'TK', authorColor: '#FFD600', message: 'カードを作成しました', createdAt: '2026-07-08T08:00:00Z' },
+      ],
+      columnId: 'col-todo', order: 0, createdAt: '2026-07-08T08:00:00Z',
+    },
+    {
+      id: 'card-042', taskId: '#MFG-042',
+      title: 'プレス機 #7 定期メンテナンス計画書作成',
+      description: '四半期定期メンテナンスの計画書を作成する。前回の記録を参照して点検項目を更新すること。',
+      priority: 'normal', tags: ['設備'], labelIds: ['lbl-2'],
+      coverColor: '#1A3A8A',
+      assigneeId: 'u2', dueDate: '2026-07-25',
+      progress: 0,
+      checklist: [
+        { id: 'cl-042-1', label: '前回メンテ記録確認',   done: false },
+        { id: 'cl-042-2', label: '点検項目リスト作成',   done: false },
+      ],
+      comments: [],
+      activity: [
+        { id: 'act-042-1', type: 'created', cardId: 'card-042', authorId: 'u2', authorName: '鈴木 M.', authorInitials: 'SM', authorColor: '#1A3A8A', message: 'カードを作成しました', createdAt: '2026-07-09T10:00:00Z' },
+      ],
+      blockedBy: ['card-041'],
+      columnId: 'col-todo', order: 1, createdAt: '2026-07-09T10:00:00Z',
+    },
+    {
+      id: 'card-043', taskId: '#MFG-043',
+      title: '新規作業員向けOJT資料整備',
+      description: '7月入社の新規作業員3名向けのOJT資料を整備する。安全手順・設備操作・品質基準を含めること。',
+      priority: 'low', tags: ['教育'], labelIds: ['lbl-6'],
+      assigneeId: 'u3', dueDate: '2026-08-01',
+      progress: 0,
+      checklist: [],
+      comments: [],
+      activity: [
+        { id: 'act-043-1', type: 'created', cardId: 'card-043', authorId: 'u3', authorName: '佐藤 R.', authorInitials: 'SR', authorColor: '#1A7A4A', message: 'カードを作成しました', createdAt: '2026-07-10T11:00:00Z' },
+      ],
+      columnId: 'col-todo', order: 2, createdAt: '2026-07-10T11:00:00Z',
+    },
+    {
+      id: 'card-038', taskId: '#MFG-038',
+      title: '溶接ライン自動化 フェーズ2 実装',
+      description: '溶接ロボットの制御システム更新とセンサー配線の完了後、動作テストを実施する。',
+      priority: 'urgent', tags: ['自動化'], labelIds: ['lbl-5'],
+      coverColor: '#7B1FA2',
+      assigneeId: 'u4', dueDate: '2026-07-18',
+      progress: 75,
+      checklist: [
+        { id: 'cl-038-1', label: '制御システム設計完了', done: true  },
+        { id: 'cl-038-2', label: 'センサー配線完了',     done: true  },
+        { id: 'cl-038-3', label: '動作テスト・調整',     done: false },
+      ],
+      comments: [
+        { id: 'cm-038-1', authorId: 'u4', authorName: '山本 T.', authorInitials: 'YT', authorColor: '#E63329',
+          body: 'センサー配線は完了しました。動作テストは明日から開始予定です。', createdAt: '2026-07-13T14:30:00Z' },
+        { id: 'cm-038-2', authorId: 'u1', authorName: '田中 K.', authorInitials: 'TK', authorColor: '#FFD600',
+          body: '動作テスト時は安全柵の確認も忘れずに。', createdAt: '2026-07-13T15:00:00Z' },
+      ],
+      activity: [
+        { id: 'act-038-1', type: 'created',  cardId: 'card-038', authorId: 'u4', authorName: '山本 T.', authorInitials: 'YT', authorColor: '#E63329', message: 'カードを作成しました', createdAt: '2026-07-01T08:00:00Z' },
+        { id: 'act-038-2', type: 'moved',    cardId: 'card-038', authorId: 'u4', authorName: '山本 T.', authorInitials: 'YT', authorColor: '#E63329', message: '未着手 → 作業中 に移動しました', createdAt: '2026-07-05T09:00:00Z' },
+        { id: 'act-038-3', type: 'checklist_done', cardId: 'card-038', authorId: 'u4', authorName: '山本 T.', authorInitials: 'YT', authorColor: '#E63329', message: '「制御システム設計完了」を完了しました', createdAt: '2026-07-10T10:00:00Z' },
+      ],
+      columnId: 'col-inprogress', order: 0, createdAt: '2026-07-01T08:00:00Z',
+    },
+    {
+      id: 'card-039', taskId: '#MFG-039',
+      title: '塗装ブース排気フィルター交換',
+      description: '排気フィルターの目詰まりにより換気効率が低下している。新フィルターへの交換作業を実施する。',
+      priority: 'normal', tags: ['保全'], labelIds: ['lbl-1'],
+      assigneeId: 'u5', dueDate: '2026-07-16',
+      progress: 50,
+      checklist: [
+        { id: 'cl-039-1', label: '旧フィルター取り外し', done: true  },
+        { id: 'cl-039-2', label: '新フィルター取り付け', done: false },
+      ],
+      comments: [],
+      activity: [
+        { id: 'act-039-1', type: 'created', cardId: 'card-039', authorId: 'u5', authorName: '伊藤 S.', authorInitials: 'IS', authorColor: '#7B1FA2', message: 'カードを作成しました', createdAt: '2026-07-05T09:00:00Z' },
+        { id: 'act-039-2', type: 'moved',   cardId: 'card-039', authorId: 'u5', authorName: '伊藤 S.', authorInitials: 'IS', authorColor: '#7B1FA2', message: '未着手 → 作業中 に移動しました', createdAt: '2026-07-08T10:00:00Z' },
+      ],
+      columnId: 'col-inprogress', order: 1, createdAt: '2026-07-05T09:00:00Z',
+    },
+    {
+      id: 'card-035', taskId: '#MFG-035',
+      title: 'コンベア速度最適化 — 品質検査',
+      description: 'コンベア速度を毎分12mから15mに変更した後の品質への影響を検査する。',
+      priority: 'urgent', tags: ['品質'], labelIds: ['lbl-3'],
+      coverColor: '#1A7A4A',
+      assigneeId: 'u6', dueDate: '2026-07-15',
+      progress: 90,
+      checklist: [
+        { id: 'cl-035-1', label: '速度調整完了',       done: true  },
+        { id: 'cl-035-2', label: '試運転完了',         done: true  },
+        { id: 'cl-035-3', label: '品質管理部承認待ち', done: false },
+      ],
+      comments: [
+        { id: 'cm-035-1', authorId: 'u6', authorName: '中村 A.', authorInitials: 'NA', authorColor: '#0277BD',
+          body: '試運転の結果、不良率は0.3%以下を維持しています。承認をお願いします。', createdAt: '2026-07-14T08:00:00Z' },
+      ],
+      activity: [
+        { id: 'act-035-1', type: 'created', cardId: 'card-035', authorId: 'u6', authorName: '中村 A.', authorInitials: 'NA', authorColor: '#0277BD', message: 'カードを作成しました', createdAt: '2026-07-03T08:00:00Z' },
+        { id: 'act-035-2', type: 'moved',   cardId: 'card-035', authorId: 'u6', authorName: '中村 A.', authorInitials: 'NA', authorColor: '#0277BD', message: '作業中 → 検査・レビュー に移動しました', createdAt: '2026-07-12T09:00:00Z' },
+      ],
+      columnId: 'col-review', order: 0, createdAt: '2026-07-03T08:00:00Z',
+    },
+    {
+      id: 'card-036', taskId: '#MFG-036',
+      title: '組立ライン安全柵 取り付け確認',
+      description: '新設した安全柵の取り付け強度と緊急停止スイッチの動作確認を行う。',
+      priority: 'normal', tags: ['安全', '設備'], labelIds: ['lbl-4', 'lbl-2'],
+      assigneeId: 'u1', dueDate: '2026-07-17',
+      progress: 85,
+      checklist: [
+        { id: 'cl-036-1', label: '取り付け完了',       done: true  },
+        { id: 'cl-036-2', label: '強度テスト',         done: true  },
+        { id: 'cl-036-3', label: '安全管理部レビュー', done: false },
+      ],
+      comments: [],
+      activity: [
+        { id: 'act-036-1', type: 'created', cardId: 'card-036', authorId: 'u1', authorName: '田中 K.', authorInitials: 'TK', authorColor: '#FFD600', message: 'カードを作成しました', createdAt: '2026-07-04T09:00:00Z' },
+      ],
+      columnId: 'col-review', order: 1, createdAt: '2026-07-04T09:00:00Z',
+    },
+    {
+      id: 'card-031', taskId: '#MFG-031',
+      title: '安全点検チェックリスト デジタル化',
+      description: '紙ベースの安全点検チェックリストをタブレット対応のデジタルシステムに移行した。',
+      priority: 'low', tags: ['安全'], labelIds: ['lbl-4'],
+      assigneeId: 'u7', dueDate: '2026-07-10',
+      progress: 100,
+      checklist: [
+        { id: 'cl-031-1', label: '要件定義',     done: true },
+        { id: 'cl-031-2', label: 'システム実装', done: true },
+        { id: 'cl-031-3', label: '現場展開完了', done: true },
+      ],
+      comments: [],
+      activity: [
+        { id: 'act-031-1', type: 'created', cardId: 'card-031', authorId: 'u7', authorName: '高橋 Y.', authorInitials: 'TY', authorColor: '#558B2F', message: 'カードを作成しました', createdAt: '2026-06-20T08:00:00Z' },
+        { id: 'act-031-2', type: 'moved',   cardId: 'card-031', authorId: 'u7', authorName: '高橋 Y.', authorInitials: 'TY', authorColor: '#558B2F', message: '検査・レビュー → 完了 に移動しました', createdAt: '2026-07-10T16:00:00Z' },
+      ],
+      columnId: 'col-done', order: 0, createdAt: '2026-06-20T08:00:00Z',
+    },
+    {
+      id: 'card-032', taskId: '#MFG-032',
+      title: '生産日報フォーマット改訂',
+      description: '生産日報のフォーマットを改訂し、KPI項目を追加した。',
+      priority: 'normal', tags: ['管理'], labelIds: ['lbl-7'],
+      assigneeId: 'u3', dueDate: '2026-07-12',
+      progress: 100,
+      checklist: [
+        { id: 'cl-032-1', label: '旧フォーマット分析', done: true },
+        { id: 'cl-032-2', label: '新フォーマット作成', done: true },
+        { id: 'cl-032-3', label: '現場展開',           done: true },
+      ],
+      comments: [],
+      activity: [
+        { id: 'act-032-1', type: 'created', cardId: 'card-032', authorId: 'u3', authorName: '佐藤 R.', authorInitials: 'SR', authorColor: '#1A7A4A', message: 'カードを作成しました', createdAt: '2026-06-25T09:00:00Z' },
+        { id: 'act-032-2', type: 'moved',   cardId: 'card-032', authorId: 'u3', authorName: '佐藤 R.', authorInitials: 'SR', authorColor: '#1A7A4A', message: '検査・レビュー → 完了 に移動しました', createdAt: '2026-07-12T14:00:00Z' },
+      ],
+      columnId: 'col-done', order: 1, createdAt: '2026-06-25T09:00:00Z',
+    },
+  ],
+};

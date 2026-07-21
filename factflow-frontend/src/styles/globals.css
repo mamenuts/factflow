@@ -1,0 +1,84 @@
+@import '@fontsource/space-grotesk/400.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/space-mono/400.css';
+@import '@fontsource/space-mono/700.css';
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* ===== CSS変数（ライトモード） ===== */
+:root {
+  --ff-bg:        #FAFAF0;
+  --ff-bg-alt:    #F0F0E4;
+  --ff-black:     #111111;
+  --ff-yellow:    #FFD600;
+  --ff-white:     #FFFFFF;
+  --ff-gray:      #E8E8DC;
+  --ff-gray-mid:  #C8C8B8;
+  --ff-scrollbar-track: #E8E8DC;
+  --ff-scrollbar-thumb: #111111;
+  --ff-hatch:     rgba(0, 0, 0, 0.025);
+}
+
+/* ===== CSS変数（ダークモード） ===== */
+[data-theme="dark"] {
+  --ff-bg:        #1A1A1A;
+  --ff-bg-alt:    #222222;
+  --ff-black:     #EEEEEE;
+  --ff-yellow:    #FFD600;
+  --ff-white:     #2A2A2A;
+  --ff-gray:      #333333;
+  --ff-gray-mid:  #555555;
+  --ff-scrollbar-track: #333333;
+  --ff-scrollbar-thumb: #EEEEEE;
+  --ff-hatch:     rgba(255, 255, 255, 0.04);
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: var(--ff-bg);
+  color: var(--ff-black);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* スクロールバーのスタイル */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--ff-scrollbar-track);
+  border-left: 1px solid var(--ff-black);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ff-scrollbar-thumb);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #444444;
+}
+
+/* ハッチングパターン（ボード背景用） */
+.board-bg {
+  background-color: var(--ff-bg);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 20px,
+    var(--ff-hatch) 20px,
+    var(--ff-hatch) 21px
+  );
+}
+
+/* ダークモード用ボード背景 */
+[data-theme="dark"] .board-bg {
+  background-color: var(--ff-bg);
+}
+
+/* ドラッグ中のカーソル */
+.dragging {
+  cursor: grabbing !important;
+}

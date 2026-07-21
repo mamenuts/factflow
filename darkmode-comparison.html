@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FACTFLOW — ダークモード比較</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: #0D0E12;
+    color: #E5E7EB;
+    min-height: 100vh;
+  }
+
+  /* ===== PAGE HEADER ===== */
+  .page-header {
+    background: #0D0E12;
+    border-bottom: 3px solid #FFD600;
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .page-logo {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 20px;
+    color: #FFD600;
+    letter-spacing: 0.1em;
+  }
+  .page-title {
+    font-size: 14px;
+    color: #9CA3AF;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== COMPARISON LAYOUT ===== */
+  .comparison-wrapper {
+    padding: 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .comparison-intro {
+    margin-bottom: 32px;
+  }
+  .comparison-intro h2 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #F9FAFB;
+    margin-bottom: 8px;
+  }
+  .comparison-intro p {
+    font-size: 14px;
+    color: #9CA3AF;
+    font-family: 'Space Mono', monospace;
+    line-height: 1.7;
+  }
+
+  .comparison-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+
+  .panel {
+    border: 2.5px solid;
+    overflow: hidden;
+  }
+  .panel-current { border-color: #EEEEEE; }
+  .panel-improved { border-color: #6B7280; }
+
+  .panel-label {
+    padding: 10px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-current .panel-label {
+    background: #222222;
+    border-bottom: 2.5px solid #EEEEEE;
+    color: #EEEEEE;
+  }
+  .panel-improved .panel-label {
+    background: #1E1F27;
+    border-bottom: 2.5px solid #6B7280;
+    color: #9CA3AF;
+  }
+  .label-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    border: 1.5px solid;
+  }
+  .panel-current .label-badge {
+    border-color: #FF5252;
+    color: #FF5252;
+    background: rgba(255,82,82,0.1);
+  }
+  .panel-improved .label-badge {
+    border-color: #4ADE80;
+    color: #4ADE80;
+    background: rgba(74,222,128,0.1);
+  }
+
+  /* ===== KANBAN MOCK (CURRENT) ===== */
+  .kanban-current {
+    background: #1A1A1A;
+    padding: 0;
+  }
+
+  /* ===== KANBAN MOCK (IMPROVED) ===== */
+  .kanban-improved {
+    background: #16171D;
+    padding: 0;
+  }
+
+  /* ===== SHARED KANBAN STRUCTURE ===== */
+  .kb-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 2.5px solid;
+  }
+  .kb-toolbar-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .kb-toolbar-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    flex: 1;
+  }
+  .kb-toolbar-btn {
+    width: 26px; height: 26px;
+    border: 2px solid;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    cursor: pointer;
+  }
+
+  .kb-canvas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .kb-col {
+    border: 2px solid;
+    overflow: hidden;
+  }
+  .kb-col-header {
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid;
+  }
+  .kb-col-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .kb-col-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    border: 1.5px solid;
+    padding: 1px 5px;
+  }
+  .kb-col-body {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 180px;
+  }
+
+  .kb-card {
+    border: 2px solid;
+    padding: 0;
+    overflow: hidden;
+    position: relative;
+  }
+  .kb-card-stripe {
+    height: 3px;
+    width: 100%;
+  }
+  .kb-card-cover {
+    height: 28px;
+    width: 100%;
+  }
+  .kb-card-inner {
+    padding: 6px 8px 8px;
+  }
+  .kb-card-title {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+  .kb-card-badges {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .kb-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    border: 1.5px solid;
+    padding: 1px 5px;
+    letter-spacing: 0.04em;
+  }
+  .kb-avatar {
+    width: 20px; height: 20px;
+    border: 1.5px solid;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 800;
+    font-family: 'Space Mono', monospace;
+    margin-left: auto;
+  }
+  .kb-add-btn {
+    margin: 4px 8px 8px;
+    padding: 4px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    border: 1.5px dashed;
+    text-align: center;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== COLOR TOKEN DIFF TABLE ===== */
+  .token-section {
+    margin-top: 40px;
+  }
+  .token-section h3 {
+    font-size: 16px;
+    font-weight: 800;
+    color: #F9FAFB;
+    margin-bottom: 16px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-left: 4px solid #FFD600;
+    padding-left: 12px;
+  }
+  .token-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .token-table th {
+    background: #1E1F27;
+    color: #9CA3AF;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border: 1.5px solid #374151;
+  }
+  .token-table td {
+    padding: 10px 14px;
+    border: 1.5px solid #374151;
+    vertical-align: middle;
+  }
+  .token-table tr:nth-child(even) td { background: #1A1B22; }
+  .token-table tr:nth-child(odd) td { background: #16171D; }
+  .token-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #E5E7EB;
+  }
+  .color-chip-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .color-chip {
+    width: 28px; height: 28px;
+    border: 2px solid #374151;
+    flex-shrink: 0;
+  }
+  .color-hex {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: #9CA3AF;
+  }
+  .color-label {
+    font-size: 11px;
+    color: #6B7280;
+    margin-top: 2px;
+  }
+  .arrow-cell {
+    text-align: center;
+    color: #4B5563;
+    font-size: 18px;
+  }
+  .change-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .change-down { border: 1.5px solid #F59E0B; color: #F59E0B; background: rgba(245,158,11,0.1); }
+  .change-soft { border: 1.5px solid #60A5FA; color: #60A5FA; background: rgba(96,165,250,0.1); }
+  .change-key  { border: 1.5px solid #A78BFA; color: #A78BFA; background: rgba(167,139,250,0.1); }
+
+  /* ===== ISSUE CALLOUTS ===== */
+  .issues-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .issue-card {
+    border: 2px solid;
+    padding: 16px;
+  }
+  .issue-card.problem { border-color: #EF4444; background: rgba(239,68,68,0.06); }
+  .issue-card.solution { border-color: #4ADE80; background: rgba(74,222,128,0.06); }
+  .issue-icon {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+  .issue-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .issue-card.problem .issue-title { color: #EF4444; }
+  .issue-card.solution .issue-title { color: #4ADE80; }
+  .issue-desc {
+    font-size: 12px;
+    color: #9CA3AF;
+    line-height: 1.6;
+  }
+
+  /* ===== SECTION DIVIDER ===== */
+  .section-divider {
+    border: none;
+    border-top: 2px solid #1E2028;
+    margin: 40px 0;
+  }
+
+  /* ===== FOOTER ===== */
+  .page-footer {
+    border-top: 2px solid #1E2028;
+    padding: 16px 40px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: #4B5563;
+    letter-spacing: 0.06em;
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== PAGE HEADER ===== -->
+<div class="page-header">
+  <div class="page-logo">FACTFLOW</div>
+  <div class="page-title">ダークモード 現行 vs 改善案 ／ 視覚比較レポート</div>
+</div>
+
+<div class="comparison-wrapper">
+
+  <!-- ===== INTRO ===== -->
+  <div class="comparison-intro">
+    <h2>ダークモード カラー改善比較</h2>
+    <p>現行：原色イエロー（#FFD600）＋白ボーダー（#EEEEEE）＋真っ黒背景（#1A1A1A）でコントラストが強すぎる。<br>
+    改善案：くすみイエロー＋ミッドグレーボーダー＋青みがかったチャコール背景で洗練されたダークモードへ。</p>
+  </div>
+
+  <!-- ===== ISSUE CALLOUTS ===== -->
+  <div class="issues-grid">
+    <div class="issue-card problem">
+      <div class="issue-icon">⚡</div>
+      <div class="issue-title">問題① 黄色が刺さる</div>
+      <div class="issue-desc">純黄色 #FFD600 は暗い背景に対して輝度差が最大級。長時間視認で目が疲れ、「ギラつき」を感じる原因。</div>
+    </div>
+    <div class="issue-card problem">
+      <div class="issue-icon">🔲</div>
+      <div class="issue-title">問題② 白ボーダーがハレーション</div>
+      <div class="issue-desc">ボーダー・シャドウ色 #EEEEEE は暗い背景に対して強すぎる。カードの輪郭が「浮きすぎ」て落ち着かない。</div>
+    </div>
+    <div class="issue-card problem">
+      <div class="issue-icon">🌑</div>
+      <div class="issue-title">問題③ 背景が真っ黒</div>
+      <div class="issue-desc">#1A1A1A は無彩色の黒に近く、長時間作業で目が疲れやすい。青みがかったチャコールの方が視認性が高い。</div>
+    </div>
+    <div class="issue-card solution">
+      <div class="issue-icon">✦</div>
+      <div class="issue-title">改善① くすみイエロー</div>
+      <div class="issue-desc">#D4A800 に変更。輝度を約20%下げた「くすみ系アンバー」で、ネオブルータリズムの個性を保ちつつ目に優しい。</div>
+    </div>
+    <div class="issue-card solution">
+      <div class="issue-icon">▣</div>
+      <div class="issue-title">改善② ミッドグレーボーダー</div>
+      <div class="issue-desc">#6B7280 に変更。白ではなくグレーのボーダーで、カードの存在感を保ちながらハレーションを解消。</div>
+    </div>
+    <div class="issue-card solution">
+      <div class="issue-icon">🌌</div>
+      <div class="issue-title">改善③ 青みチャコール背景</div>
+      <div class="issue-desc">#16171D に変更。わずかに青みを帯びたダークカラーで、長時間作業でも目が疲れにくく洗練された印象に。</div>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+
+  <!-- ===== KANBAN COMPARISON ===== -->
+  <div class="comparison-grid">
+
+    <!-- ===== CURRENT ===== -->
+    <div class="panel panel-current">
+      <div class="panel-label">
+        <span class="label-badge">現行</span>
+        CURRENT DARK MODE — 原色コントラスト
+      </div>
+      <div class="kanban-current">
+        <!-- Toolbar -->
+        <div class="kb-toolbar" style="background:#222222; border-color:#EEEEEE;">
+          <div class="kb-toolbar-dot" style="background:#FFD600;"></div>
+          <div class="kb-toolbar-dot" style="background:#333333;"></div>
+          <div class="kb-toolbar-dot" style="background:#333333;"></div>
+          <div class="kb-toolbar-title" style="color:#FFD600;">精密加工装置 開発プロジェクト</div>
+          <div class="kb-toolbar-btn" style="border-color:#FFD600; color:#FFD600;">＋</div>
+          <div class="kb-toolbar-btn" style="border-color:#EEEEEE; color:#EEEEEE;">☰</div>
+        </div>
+        <!-- Canvas -->
+        <div class="kb-canvas" style="background:#1A1A1A;">
+          <!-- Col 1 -->
+          <div class="kb-col" style="border-color:#EEEEEE; background:#222222;">
+            <div class="kb-col-header" style="background:#1A1A1A; border-color:#EEEEEE;">
+              <div class="kb-col-title" style="color:#EEEEEE;">BACKLOG</div>
+              <div class="kb-col-count" style="border-color:#EEEEEE; color:#EEEEEE;">4</div>
+            </div>
+            <div class="kb-col-body">
+              <div class="kb-card" style="border-color:#EEEEEE; background:#222222;">
+                <div class="kb-card-stripe" style="background:#FF5252;"></div>
+                <div class="kb-card-cover" style="background:#333333;"></div>
+                <div class="kb-card-inner">
+                  <div class="kb-card-title" style="color:#EEEEEE;">スピンドル機構 設計仕様確定</div>
+                  <div class="kb-card-badges">
+                    <div class="kb-badge" style="border-color:#FF5252; color:#FF5252; background:rgba(255,82,82,0.15);">URGENT</div>
+                    <div class="kb-avatar" style="background:#1A1A1A; border-color:#EEEEEE; color:#FFD600;">渡</div>
+                  </div>
+                </div>
+              </div>
+              <div class="kb-card" style="border-color:#EEEEEE; background:#222222;">
+                <div class="kb-card-cover" style="background:#2A2A2A;"></div>
+                <div class="kb-card-inner">
+                  <div class="kb-card-title" style="color:#EEEEEE;">制御基板 回路設計</div>
+                  <div class="kb-card-badges">
+                    <div class="kb-badge" style="border-color:#555555; color:#888880;">2/1</div>
+                    <div class="kb-avatar" style="background:#1A1A1A; border-color:#EEEEEE; color:#FFD600;">渡</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="kb-add-btn" style="border-color:#555555; color:#555555;">＋ ADD CARD</div>
+          </div>
+          <!-- Col 2 -->
+          <div class="kb-col" style="border-color:#EEEEEE; background:#222222;">
+            <div class="kb-col-header" style="background:#1A1A1A; border-color:#EEEEEE;">
+              <div class="kb-col-title" style="color:#EEEEEE;">IN PROGRESS</div>
+              <div class="kb-col-count" style="border-color:#EEEEEE; color:#EEEEEE;">3</div>
+            </div>
+            <div class="kb-col-body">
+              <div class="kb-card" style="border-color:#FFD600; background:#222222;">
+                <div class="kb-card-cover" style="background:#FFD600; opacity:0.15;"></div>
+                <div class="kb-card-inner">
+                  <div class="kb-card-title" style="color:#EEEEEE;">ドレッシングユニット 3Dモデリング</div>
+                  <div class="kb-card-badges">
+                    <div class="kb-badge" style="border-color:#FFD600; color:#FFD600; background:rgba(255,214,0,0.12);">KEY</div>
+                    <div class="kb-avatar" style="background:#1A1A1A; border-color:#FFD600; color:#FFD600;">渡</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="kb-add-btn" style="border-color:#555555; color:#555555;">＋ ADD CARD</div>
+          </div>
+          <!-- Col 3 -->
+          <div class="kb-col" style="border-color:#EEEEEE; background:#222222;">
+            <div class="kb-col-header" style="background:#1A1A1A; border-color:#EEEEEE;">
+              <div class="kb-col-title" style="color:#EEEEEE;">REVIEW</div>
+              <div class="kb-col-count" style="border-color:#EEEEEE; color:#EEEEEE;">2</div>
+            </div>
+            <div class="kb-col-body">
+              <div class="kb-card" style="border-color:#EEEEEE; background:#222222;">
+                <div class="kb-card-cover" style="background:#2A2A2A;"></div>
+                <div class="kb-card-inner">
+                  <div class="kb-card-title" style="color:#EEEEEE;">耳輪精度 検証試験</div>
+                  <div class="kb-card-badges">
+                    <div class="kb-badge" style="border-color:#555555; color:#888880;">2/10</div>
+                    <div class="kb-avatar" style="background:#1A1A1A; border-color:#EEEEEE; color:#FFD600;">中</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="kb-add-btn" style="border-color:#555555; color:#555555;">＋ ADD CARD</div>
+          </div>
+          <!-- Col 4 -->
+          <div class="kb-col" style="border-color:#EEEEEE; background:#222222;">
+            <div class="kb-col-header" style="background:#1A1A1A; border-color:#EEEEEE;">
+              <div class="kb-col-title" style="color:#4CAF50;">DONE</div>
+              <div class="kb-col-count" style="border-color:#4CAF50; color:#4CAF50;">11</div>
+            </div>
+            <div class="kb-col-body">
+              <div class="kb-card" style="border-color:#EEEEEE; background:#1A1A1A; opacity:0.65;">
+                <div class="kb-card-inner">
+                  <div class="kb-card-title" style="color:#4CAF50; text-decoration:line-through; opacity:0.7;">基本構造設計 完了</div>
+                  <div class="kb-card-badges">
+                    <div class="kb-badge" style="border-color:#4CAF50; color:#4CAF50;">✓</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="kb-add-btn" style="border-color:#555555; color:#555555;">＋ ADD CARD</div>
+          </div>
+        </div>
+        <!-- Palette Strip -->
+        <div style="display:flex; padding:10px 12px; gap:8px; background:#111111; border-top:2px solid #EEEEEE; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:9px; color:#888880;">
+            <div style="width:20px;height:20px;background:#1A1A1A;border:1.5px solid #EEEEEE;"></div>#1A1A1A 背景
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:9px; color:#888880;">
+            <div style="width:20px;height:20px;background:#FFD600;border:1.5px solid #EEEEEE;"></div>#FFD600 イエロー
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:9px; color:#888880;">
+            <div style="width:20px;height:20px;background:#EEEEEE;border:1.5px solid #555555;"></div>#EEEEEE ボーダー
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:9px; color:#888880;">
+            <div style="width:20px;height:20px;background:#FF5252;border:1.5px solid #EEEEEE;"></div>#FF5252 赤
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:9px; color:#888880;">
+            <div style="width:20px;height:20px;background:#4CAF50;border:1.5px solid #EEEEEE;"></div>#4CAF50 緑
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:9px; color:#888880;">
+            <div style="width:20px;height:20px;background:#5C9BFF;border:1.5px solid #EEEEEE;"></div>#5C9BFF 青
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== IMPROVED ===== -->
+    <div class="panel panel-improved">
+      <div class="panel-label">
+        <span class="label-badge">改善案</span>
+        REFINED DARK MODE — くすみ系チャコール
+      </div>
+      <div class="kanban-improved">
+        <!-- Toolbar -->
+        <div class="kb-toolbar" style="background:#1E1F27; border-color:#6B7280;">
+          <div class="kb-toolbar-dot" style="background:#D4A800;"></div>
+          <div class="kb-toolbar-dot" style="background:#2D2E38;"></div>
+          <div class="kb-toolbar-dot" style="background:#2D2E38;"></div>
+          <div class="kb-toolbar-title" style="color:#D4A800;">精密加工装置 開発プロジェクト</div>
+          <div class="kb-toolbar-btn" style="border-color:#D4A800; color:#D4A800;">＋</div>
+          <div class="kb-toolbar-btn" style="border-color:#4B5563; color:#6B7280;">☰</div>
+        </div>
+        <!-- Canvas -->
+        <div class="kb-canvas" style="background:#16171D;">
+          <!-- Col 1 -->
+          <div class="kb-col" style="border-color:#4B5563; background:#1E1F27;">
+            <div class="kb-col-header" style="background:#16171D; border-color:#374151;">
+              <div class="kb-col-title" style="color:#9CA3AF;">BACKLOG</div>
+              <div class="kb-col-count" style="border-color:#4B5563; color:#9CA3AF;">4</div>
+            </div>
+            <div class="kb-col-body">
+              <div class="kb-card" style="border-color:#4B5563; background:#1E1F27;">
+                <div class="kb-card-stripe" style="background:#C0392B;"></div>
+                <div class="kb-card-cover" style="background:#2D2E38;"></div>
+                <div class="kb-card-inner">
+                  <div class="kb-card-title" style="color:#E5E7EB;">スピンドル機構 設計仕様確定</div>
+                  <div class="kb-card-badges">
+                    <div class="kb-badge" style="border-color:#C0392B; color:#F87171; background:rgba(192,57,43,0.15);">URGENT</div>
+                    <div class="kb-avatar" style="background:#16171D; border-color:#4B5563; color:#D4A800;">渡</div>
+                  </div>
+                </div>
+              </div>
+              <div class="kb-card" style="border-color:#374151; background:#1E1F27;">
+                <div class="kb-card-cover" style="background:#252630;"></div>
+                <div class="kb-card-inner">
+                  <div class="kb-card-title" style="color:#D1D5DB;">制御基板 回路設計</div>
+                  <div class="kb-card-badges">
+                    <div class="kb-badge" style="border-color:#374151; color:#6B7280;">2/1</div>
+                    <div class="kb-avatar" style="background:#16171D; border-color:#4B5563; color:#D4A800;">渡</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="kb-add-btn" style="border-color:#374151; color:#4B5563;">＋ ADD CARD</div>
+          </div>
+          <!-- Col 2 -->
+          <div class="kb-col" style="border-color:#4B5563; background:#1E1F27;">
+            <div class="kb-col-header" style="background:#16171D; border-color:#374151;">
+              <div class="kb-col-title" style="color:#9CA3AF;">IN PROGRESS</div>
+              <div class="kb-col-count" style="border-color:#4B5563; color:#9CA3AF;">3</div>
+            </div>
+            <div class="kb-col-body">
+              <div class="kb-card" style="border-color:#B8920A; background:#1E1F27;">
+                <div class="kb-card-cover" style="background:#D4A800; opacity:0.12;"></div>
+                <div class="kb-card-inner">
+                  <div class="kb-card-title" style="color:#E5E7EB;">ドレッシングユニット 3Dモデリング</div>
+                  <div class="kb-card-badges">
+                    <div class="kb-badge" style="border-color:#B8920A; color:#D4A800; background:rgba(212,168,0,0.1);">KEY</div>
+                    <div class="kb-avatar" style="background:#16171D; border-color:#B8920A; color:#D4A800;">渡</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="kb-add-btn" style="border-color:#374151; color:#4B5563;">＋ ADD CARD</div>
+          </div>
+          <!-- Col 3 -->
+          <div class="kb-col" style="border-color:#4B5563; background:#1E1F27;">
+            <div class="kb-col-header" style="background:#16171D; border-color:#374151;">
+              <div class="kb-col-title" style="color:#9CA3AF;">REVIEW</div>
+              <div class="kb-col-count" style="border-color:#4B5563; color:#9CA3AF;">2</div>
+            </div>
+            <div class="kb-col-body">
+              <div class="kb-card" style="border-color:#374151; background:#1E1F27;">
+                <div class="kb-card-cover" style="background:#252630;"></div>
+                <div class="kb-card-inner">
+                  <div class="kb-card-title" style="color:#D1D5DB;">耳輪精度 検証試験</div>
+                  <div class="kb-card-badges">
+                    <div class="kb-badge" style="border-color:#374151; color:#6B7280;">2/10</div>
+                    <div class="kb-avatar" style="background:#16171D; border-color:#4B5563; color:#D4A800;">中</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="kb-add-btn" style="border-color:#374151; color:#4B5563;">＋ ADD CARD</div>
+          </div>
+          <!-- Col 4 -->
+          <div class="kb-col" style="border-color:#4B5563; background:#1E1F27;">
+            <div class="kb-col-header" style="background:#16171D; border-color:#374151;">
+              <div class="kb-col-title" style="color:#3D9E50;">DONE</div>
+              <div class="kb-col-count" style="border-color:#3D9E50; color:#3D9E50;">11</div>
+            </div>
+            <div class="kb-col-body">
+              <div class="kb-card" style="border-color:#374151; background:#16171D; opacity:0.65;">
+                <div class="kb-card-inner">
+                  <div class="kb-card-title" style="color:#3D9E50; text-decoration:line-through; opacity:0.7;">基本構造設計 完了</div>
+                  <div class="kb-card-badges">
+                    <div class="kb-badge" style="border-color:#3D9E50; color:#3D9E50;">✓</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="kb-add-btn" style="border-color:#374151; color:#4B5563;">＋ ADD CARD</div>
+          </div>
+        </div>
+        <!-- Palette Strip -->
+        <div style="display:flex; padding:10px 12px; gap:8px; background:#0D0E12; border-top:2px solid #374151; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:9px; color:#6B7280;">
+            <div style="width:20px;height:20px;background:#16171D;border:1.5px solid #374151;"></div>#16171D 背景
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:9px; color:#6B7280;">
+            <div style="width:20px;height:20px;background:#D4A800;border:1.5px solid #374151;"></div>#D4A800 くすみ黄
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:9px; color:#6B7280;">
+            <div style="width:20px;height:20px;background:#6B7280;border:1.5px solid #374151;"></div>#6B7280 ボーダー
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:9px; color:#6B7280;">
+            <div style="width:20px;height:20px;background:#C0392B;border:1.5px solid #374151;"></div>#C0392B 赤
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:9px; color:#6B7280;">
+            <div style="width:20px;height:20px;background:#3D9E50;border:1.5px solid #374151;"></div>#3D9E50 緑
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; font-family:'Space Mono',monospace; font-size:9px; color:#6B7280;">
+            <div style="width:20px;height:20px;background:#4D8FE8;border:1.5px solid #374151;"></div>#4D8FE8 青
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOKEN DIFF TABLE ===== -->
+  <div class="token-section">
+    <h3>カラートークン 変更一覧</h3>
+    <table class="token-table">
+      <thead>
+        <tr>
+          <th>トークン</th>
+          <th>現行値</th>
+          <th></th>
+          <th>改善値</th>
+          <th>変更の意図</th>
+          <th>変更種別</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><div class="token-name">bg（背景）</div><div class="color-label">カンバン全体の背景色</div></td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#1A1A1A;"></div><div class="color-hex">#1A1A1A</div></div></td>
+          <td class="arrow-cell">→</td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#16171D;"></div><div class="color-hex">#16171D</div></div></td>
+          <td style="font-size:12px; color:#9CA3AF;">無彩色の黒から青みがかったチャコールへ。目の疲れを軽減し洗練された印象に</td>
+          <td><span class="change-badge change-soft">TONE SHIFT</span></td>
+        </tr>
+        <tr>
+          <td><div class="token-name">bgAlt（カラム背景）</div><div class="color-label">カンバンカラムの背景色</div></td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#222222;"></div><div class="color-hex">#222222</div></div></td>
+          <td class="arrow-cell">→</td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#1E1F27;"></div><div class="color-hex">#1E1F27</div></div></td>
+          <td style="font-size:12px; color:#9CA3AF;">同系統で青みを加え、背景との階層感を維持しながら統一感を出す</td>
+          <td><span class="change-badge change-soft">TONE SHIFT</span></td>
+        </tr>
+        <tr>
+          <td><div class="token-name">yellow（アクセント）</div><div class="color-label">主要アクセント・強調色</div></td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#FFD600;"></div><div class="color-hex">#FFD600</div></div></td>
+          <td class="arrow-cell">→</td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#D4A800;"></div><div class="color-hex">#D4A800</div></div></td>
+          <td style="font-size:12px; color:#9CA3AF;">輝度を約17%下げたくすみアンバー。ネオブルータリズムの個性を保ちつつ目への刺激を大幅軽減</td>
+          <td><span class="change-badge change-down">LUMINANCE ↓</span></td>
+        </tr>
+        <tr>
+          <td><div class="token-name">yellowDark（アクセント濃）</div><div class="color-label">ホバー・強調時のアクセント</div></td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#E6C000;"></div><div class="color-hex">#E6C000</div></div></td>
+          <td class="arrow-cell">→</td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#B8920A;"></div><div class="color-hex">#B8920A</div></div></td>
+          <td style="font-size:12px; color:#9CA3AF;">さらに落ち着いたトーンで、ホバー時の変化量を自然に保つ</td>
+          <td><span class="change-badge change-down">LUMINANCE ↓</span></td>
+        </tr>
+        <tr>
+          <td><div class="token-name">ボーダー色</div><div class="color-label">カード・カラムの枠線色</div></td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#EEEEEE;"></div><div class="color-hex">#EEEEEE</div></div></td>
+          <td class="arrow-cell">→</td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#6B7280;"></div><div class="color-hex">#6B7280</div></div></td>
+          <td style="font-size:12px; color:#9CA3AF;">白に近いボーダーを廃止しミッドグレーへ。ハレーション解消・カードの存在感を自然に保つ</td>
+          <td><span class="change-badge change-key">KEY CHANGE</span></td>
+        </tr>
+        <tr>
+          <td><div class="token-name">シャドウ色</div><div class="color-label">ネオブルータリズムの影</div></td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#EEEEEE;"></div><div class="color-hex">#EEEEEE</div></div></td>
+          <td class="arrow-cell">→</td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#4B5563;"></div><div class="color-hex">#4B5563</div></div></td>
+          <td style="font-size:12px; color:#9CA3AF;">白シャドウによる「浮きすぎ」を解消。ダーク背景に馴染む柔らかいグレーシャドウへ</td>
+          <td><span class="change-badge change-key">KEY CHANGE</span></td>
+        </tr>
+        <tr>
+          <td><div class="token-name">red（エラー・緊急）</div><div class="color-label">優先度高・エラー表示</div></td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#FF5252;"></div><div class="color-hex">#FF5252</div></div></td>
+          <td class="arrow-cell">→</td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#C0392B;"></div><div class="color-hex">#C0392B</div></div></td>
+          <td style="font-size:12px; color:#9CA3AF;">純赤から落ち着いた深みのある赤へ。緊急性は維持しつつ目への刺激を軽減</td>
+          <td><span class="change-badge change-down">LUMINANCE ↓</span></td>
+        </tr>
+        <tr>
+          <td><div class="token-name">green（完了・成功）</div><div class="color-label">完了状態・成功表示</div></td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#4CAF50;"></div><div class="color-hex">#4CAF50</div></div></td>
+          <td class="arrow-cell">→</td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#3D9E50;"></div><div class="color-hex">#3D9E50</div></div></td>
+          <td style="font-size:12px; color:#9CA3AF;">わずかに輝度を下げ、全体のトーンと統一感を出す</td>
+          <td><span class="change-badge change-down">LUMINANCE ↓</span></td>
+        </tr>
+        <tr>
+          <td><div class="token-name">blue（情報・リンク）</div><div class="color-label">情報表示・リンク色</div></td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#5C9BFF;"></div><div class="color-hex">#5C9BFF</div></div></td>
+          <td class="arrow-cell">→</td>
+          <td><div class="color-chip-row"><div class="color-chip" style="background:#4D8FE8;"></div><div class="color-hex">#4D8FE8</div></div></td>
+          <td style="font-size:12px; color:#9CA3AF;">わずかに落ち着いたブルーで、背景の青みと調和させる</td>
+          <td><span class="change-badge change-down">LUMINANCE ↓</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<!-- ===== FOOTER ===== -->
+<div class="page-footer">
+  <strong style="color:#D4A800;">FACTFLOW</strong> — ダークモード改善比較資料 ／ 現行（原色コントラスト）vs 改善案（くすみ系チャコール） ／ theme.ts DARK_COLORS 変更対象
+</div>
+
+</body>
+</html>
